@@ -1,0 +1,364 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Chat - {{ room.name }}{% endblock %}
+
+{% block content %}
+<style>
+    /* ── LAYOUT ── */
+    .chat-wrapper {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 180px);
+        background: #f5f5f5;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ── HEADER ── */
+    .chat-header {
+        background: linear-gradient(135deg, #43a047, #2e7d32);
+        color: #fff;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .chat-header h4 {
+        margin: 0;
+        font-family: 'Raleway', sans-serif;
+        font-weight: 700;
+    }
+
+    .chat-header .participants-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+    }
+
+    .chat-header a {
+        color: #fff;
+        text-decoration: none;
+        margin-right: 16px;
+        opacity: 0.9;
+    }
+
+    .chat-header a:hover {
+        opacity: 1;
+        color: #fff;
+    }
+
+    /* ── MENSAJES ── */
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 3px;
+    }
+
+    /* ── BURBUJA ── */
+    .msg-bubble {
+        max-width: 75%;
+        padding: 10px 16px;
+        border-radius: 18px;
+        position: relative;
+        animation: fadeIn 0.25s ease;
+        word-wrap: break-word;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .msg-mine {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #43a047, #388e3c);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+    }
+
+    .msg-other {
+        align-self: flex-start;
+        background: #fff;
+        color: #333;
+        border: 1px solid #e0e0e0;
+        border-bottom-left-radius: 4px;
+    }
+
+    .msg-author {
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin-bottom: 2px;
+        color: #2e7d32;
+    }
+
+    .msg-mine .msg-author {
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .msg-time {
+        font-size: 0.7rem;
+        text-align: right;
+        margin-top: 4px;
+        opacity: 0.6;
+    }
+
+    /* ── SISTEMA ── */
+    .msg-system {
+        text-align: center;
+        color: #999;
+        font-size: 0.8rem;
+        padding: 8px;
+    }
+
+    /* ── INPUT ── */
+    .chat-input-bar {
+        display: flex;
+        padding: 14px 20px;
+        background: #fff;
+        border-top: 1px solid #e0e0e0;
+        gap: 10px;
+    }
+
+    .chat-input-bar input {
+        flex: 1;
+        border: 1px solid #ddd;
+        border-radius: 50px;
+        padding: 12px 20px;
+        font-size: 0.95rem;
+        outline: none;
+        font-family: 'Raleway', sans-serif;
+        transition: border-color 0.3s;
+    }
+
+    .chat-input-bar input:focus {
+        border-color: #43a047;
+        box-shadow: 0 0 0 3px rgba(67, 160, 71, 0.15);
+    }
+
+    .chat-input-bar button {
+        background: linear-gradient(135deg, #43a047, #2e7d32);
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+    }
+
+    .chat-input-bar button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 16px rgba(46, 125, 50, 0.4);
+    }
+
+    /* ── CONEXIÓN ── */
+    .connection-status {
+        text-align: center;
+        padding: 6px;
+        font-size: 0.8rem;
+        font-family: 'Raleway', sans-serif;
+        display: none;
+    }
+
+    .connection-status.disconnected {
+        display: block;
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .connection-status.connected {
+        display: none;
+    }
+</style>
+
+<div class="chat-wrapper">
+
+    <!-- HEADER -->
+    <div class="chat-header">
+        <div class="d-flex align-items-center">
+            <a href="{% url 'chat_room:room_list' %}"><i class="fa fa-arrow-left"></i></a>
+            <h4>{{ room.name }}</h4>
+        </div>
+        <div class="d-flex align-items-center">
+            <span class="participants-badge mr-3">
+                <i class="fa fa-users"></i> {{ participants.count }}
+            </span>
+            {% if request.user.is_staff or request.user.is_superuser %}
+            <form action="{% url 'chat_room:delete_room' room.id %}" method="post" class="mb-0" onsubmit="return confirm('¿Seguro que deseas borrar esta sala?');">
+                {% csrf_token %}
+                <button type="submit" class="btn text-white p-1" style="background-color: transparent; opacity: 0.8; font-size: 0.9rem;">
+                    <i class="fa fa-trash"></i>
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ESTADO CONEXIÓN -->
+    <div id="connectionStatus" class="connection-status"></div>
+
+    <!-- MENSAJES -->
+    <div class="chat-messages" id="chatMessages">
+        {% for msg in messages %}
+        <div class="msg-bubble {% if msg.author == request.user %}msg-mine{% else %}msg-other{% endif %}">
+            {% if msg.author != request.user %}
+            <div class="msg-author">{{ msg.author.username }}</div>
+            {% endif %}
+            <div>{{ msg.content }}</div>
+            <div class="msg-time">{{ msg.timestamp|time:"H:i" }}</div>
+        </div>
+        {% empty %}
+        <div class="msg-system">
+            <i class="fa fa-commenting-o"></i><br>
+            ¡Empieza la conversación!
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- INPUT -->
+    <div class="chat-input-bar">
+        <input type="text" id="chatInput" placeholder="Escribe un mensaje..." autocomplete="off" maxlength="1000">
+        <button id="chatSend" type="button">
+            <i class="fa fa-paper-plane"></i>
+        </button>
+    </div>
+
+</div>
+
+<script>
+    (function () {
+        const currentUser = '{{ request.user.username }}';
+        const roomId = '{{ room.id }}';
+        const msgContainer = document.getElementById('chatMessages');
+        const input = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('chatSend');
+        const connStatus = document.getElementById('connectionStatus');
+
+        // ── Scroll al fondo ──
+        function scrollBottom() {
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+        }
+        scrollBottom();
+
+        // ── Crear burbuja ──
+        function appendMessage(username, message, timestamp, isMine) {
+            // Quitar mensaje de "empieza la conversación"
+            const sysMsg = msgContainer.querySelector('.msg-system');
+            if (sysMsg) sysMsg.remove();
+
+            const bubble = document.createElement('div');
+            bubble.className = 'msg-bubble ' + (isMine ? 'msg-mine' : 'msg-other');
+
+            let html = '';
+            if (!isMine) {
+                html += '<div class="msg-author">' + escapeHtml(username) + '</div>';
+            }
+            html += '<div>' + escapeHtml(message) + '</div>';
+            html += '<div class="msg-time">' + timestamp + '</div>';
+
+            bubble.innerHTML = html;
+            msgContainer.appendChild(bubble);
+            scrollBottom();
+        }
+
+        function escapeHtml(text) {
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        // ── WebSocket ──
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        const wsUrl = wsProtocol + window.location.host + '/ws/chat/' + roomId + '/';
+        let socket = null;
+        let reconnectAttempts = 0;
+        const maxReconnect = 5;
+
+        function connectWS() {
+            socket = new WebSocket(wsUrl);
+
+            socket.onopen = function () {
+                reconnectAttempts = 0;
+                connStatus.className = 'connection-status connected';
+            };
+
+            socket.onmessage = function (e) {
+                const data = JSON.parse(e.data);
+                const isMine = (data.username === currentUser);
+                if (!isMine) {
+                    appendMessage(data.username, data.message, data.timestamp, false);
+                }
+            };
+
+            socket.onclose = function (e) {
+                connStatus.textContent = 'Conexión perdida. Reconectando...';
+                connStatus.className = 'connection-status disconnected';
+
+                if (reconnectAttempts < maxReconnect) {
+                    reconnectAttempts++;
+                    setTimeout(connectWS, 2000 * reconnectAttempts);
+                } else {
+                    connStatus.textContent = 'No se pudo reconectar. Recarga la página.';
+                }
+            };
+
+            socket.onerror = function () {
+                socket.close();
+            };
+        }
+
+        connectWS();
+
+        // ── Enviar mensaje ──
+        function sendMessage() {
+            const msg = input.value.trim();
+            if (!msg || !socket || socket.readyState !== WebSocket.OPEN) return;
+
+            socket.send(JSON.stringify({ message: msg }));
+
+            // Mostrar inmediatamente el mensaje propio
+            const now = new Date();
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            appendMessage(currentUser, msg, timeStr, true);
+
+            input.value = '';
+            input.focus();
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    })();
+</script>
+{% endblock %}

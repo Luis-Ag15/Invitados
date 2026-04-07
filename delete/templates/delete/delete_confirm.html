@@ -1,0 +1,85 @@
+{% extends 'core/base.html' %}
+{% block title %}Eliminar Cuenta{% endblock %}
+
+{% block content %}
+
+<style>
+  .delete-card {
+    max-width: 500px;
+    margin: 60px auto;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 40px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .delete-card h3 {
+    color: #c62828;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .delete-card p {
+    color: #555;
+    font-size: 14px;
+    margin-bottom: 25px;
+  }
+
+  .delete-card .btn-danger {
+    width: 100%;
+    padding: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+  .delete-card .btn-secondary {
+    width: 100%;
+    padding: 10px;
+    font-weight: 500;
+    font-size: 14px;
+    border-radius: 8px;
+    margin-top: 10px;
+  }
+
+  .errorlist {
+    color: #c62828;
+    list-style: none;
+    padding: 0;
+    margin-top: 5px;
+    font-size: 13px;
+  }
+</style>
+
+<main role="main">
+  <div class="container">
+    <div class="delete-card">
+
+      <h3>⚠️ Eliminar Cuenta</h3>
+      <p>
+        Esta acción es <strong>permanente</strong> y no se puede deshacer.
+        Se eliminará tu perfil y toda tu información.
+        Ingresa tu contraseña para confirmar.
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+
+        {{ form.password }}
+        {{ form.password.errors }}
+
+        <button type="submit" class="btn btn-danger mt-3">
+          Eliminar mi cuenta
+        </button>
+
+        <a href="{% url 'profile' %}" class="btn btn-secondary">
+          Cancelar
+        </a>
+      </form>
+
+    </div>
+  </div>
+</main>
+
+{% endblock %}

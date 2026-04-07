@@ -1,0 +1,607 @@
+{% extends 'core/base.html' %}
+{% block title %}Registro{% endblock %}
+
+{% block content %}
+
+<style>
+  /* ── FORMULARIO DE REGISTRO — DISEÑO PREMIUM ── */
+
+  .reg-wrapper {
+    min-height: 75vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+
+  .reg-card {
+    width: 100%;
+    max-width: 560px;
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow:
+      0 4px 6px rgba(0, 0, 0, 0.04),
+      0 10px 30px rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    transition: box-shadow 0.3s ease;
+  }
+
+  .reg-card:hover {
+    box-shadow:
+      0 8px 16px rgba(0, 0, 0, 0.06),
+      0 20px 50px rgba(0, 0, 0, 0.12);
+  }
+
+  /* ── Encabezado con gradiente ── */
+  .reg-header {
+    background: linear-gradient(135deg, #2e7d32 0%, #43a047 50%, #66bb6a 100%);
+    padding: 2rem 2rem 1.5rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .reg-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 30px;
+    background: #ffffff;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .reg-header-icon {
+    width: 56px;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    backdrop-filter: blur(10px);
+  }
+
+  .reg-header-icon i {
+    font-size: 1.5rem;
+    color: #fff;
+  }
+
+  .reg-header h2 {
+    color: #ffffff;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin: 0;
+    letter-spacing: 0.3px;
+  }
+
+  .reg-header p {
+    color: rgba(255, 255, 255, 0.85);
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.875rem;
+    margin: 0.25rem 0 0;
+  }
+
+  /* ── Cuerpo del formulario ── */
+  .reg-body {
+    padding: 1.5rem 2rem 2rem;
+  }
+
+  /* ── Grupos de campos ── */
+  .reg-field {
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+
+  .reg-field label {
+    display: block;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 0.4rem;
+  }
+
+  .reg-field .form-control {
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    font-size: 0.95rem;
+    font-family: 'Raleway', sans-serif;
+    color: #333;
+    background: #fafafa;
+    transition: all 0.25s ease;
+    width: 100%;
+  }
+
+  .reg-field .form-control:focus {
+    border-color: #43a047;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(67, 160, 71, 0.12);
+    outline: none;
+  }
+
+  .reg-field .form-control::placeholder {
+    color: #aaa;
+  }
+
+  /* ── Errores por campo ── */
+  .reg-field .errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 0.4rem 0 0;
+  }
+
+  .reg-field .errorlist li {
+    font-size: 0.8rem;
+    color: #c62828;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0;
+  }
+
+  .reg-field .errorlist li::before {
+    content: '\f06a';
+    font-family: 'FontAwesome';
+    font-size: 0.75rem;
+    color: #e53935;
+  }
+
+  /* ── Campo con error — borde rojo ── */
+  .reg-field .errorlist~.form-control,
+  .reg-field:has(.errorlist li) .form-control {
+    border-color: #e53935;
+    background: #fff5f5;
+  }
+
+  /* ── Iconos de campo ── */
+  .reg-input-icon {
+    position: relative;
+  }
+
+  .reg-input-icon .form-control {
+    padding-left: 2.75rem;
+  }
+
+  .reg-input-icon .reg-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+    font-size: 0.95rem;
+    transition: color 0.25s ease;
+    pointer-events: none;
+  }
+
+  .reg-input-icon .form-control:focus~.reg-icon,
+  .reg-input-icon .form-control:focus+.reg-icon {
+    color: #43a047;
+  }
+
+  /* ── Alertas ── */
+  .reg-alert-success {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    border: none;
+    border-left: 4px solid #2e7d32;
+    border-radius: 12px;
+    color: #1b5e20;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: regFadeInUp 0.4s ease;
+  }
+
+  .reg-alert-success i {
+    font-size: 1.2rem;
+  }
+
+  .reg-alert-error {
+    background: linear-gradient(135deg, #ffebee, #ffcdd2);
+    border: none;
+    border-left: 4px solid #c62828;
+    border-radius: 12px;
+    color: #b71c1c;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 500;
+    animation: regFadeInUp 0.4s ease;
+  }
+
+  .reg-alert-error ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  /* ── Separador de secciones ── */
+  .reg-section-title {
+    font-family: 'Raleway', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #43a047;
+    margin: 1.5rem 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .reg-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, #c8e6c9, transparent);
+  }
+
+  /* ── Botón de envío ── */
+  .btn-reg-submit {
+    width: 100%;
+    background: linear-gradient(135deg, #2e7d32, #43a047);
+    border: none;
+    color: #fff;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .btn-reg-submit:hover {
+    background: linear-gradient(135deg, #1b5e20, #2e7d32);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 125, 50, 0.35);
+  }
+
+  .btn-reg-submit:active {
+    transform: translateY(0);
+  }
+
+  /* ── Indicador de fortaleza de contraseña ── */
+  .reg-password-strength {
+    height: 4px;
+    border-radius: 2px;
+    background: #e0e0e0;
+    margin-top: 0.5rem;
+    overflow: hidden;
+  }
+
+  .reg-password-strength .reg-bar {
+    height: 100%;
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.4s ease, background 0.4s ease;
+  }
+
+  .reg-password-strength .reg-bar.weak {
+    width: 33%;
+    background: #e53935;
+  }
+
+  .reg-password-strength .reg-bar.medium {
+    width: 66%;
+    background: #ff9800;
+  }
+
+  .reg-password-strength .reg-bar.strong {
+    width: 100%;
+    background: #43a047;
+  }
+
+  .reg-strength-text {
+    font-size: 0.72rem;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 600;
+    margin-top: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .reg-strength-text.weak {
+    color: #e53935;
+  }
+
+  .reg-strength-text.medium {
+    color: #ff9800;
+  }
+
+  .reg-strength-text.strong {
+    color: #43a047;
+  }
+
+  /* ── Animaciones ── */
+  @keyframes regFadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .reg-field {
+    animation: regFadeInUp 0.4s ease;
+    animation-fill-mode: both;
+  }
+
+  .reg-field:nth-child(1) {
+    animation-delay: 0.05s;
+  }
+
+  .reg-field:nth-child(2) {
+    animation-delay: 0.10s;
+  }
+
+  .reg-field:nth-child(3) {
+    animation-delay: 0.15s;
+  }
+
+  .reg-field:nth-child(4) {
+    animation-delay: 0.20s;
+  }
+
+  .reg-field:nth-child(5) {
+    animation-delay: 0.25s;
+  }
+
+  .reg-field:nth-child(6) {
+    animation-delay: 0.30s;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 576px) {
+    .reg-card {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .reg-header {
+      padding: 1.5rem 1.25rem 1.25rem;
+    }
+
+    .reg-body {
+      padding: 1rem 1.25rem 1.5rem;
+    }
+  }
+</style>
+
+<div class="reg-wrapper">
+  <div class="reg-card">
+
+    <!-- ── ENCABEZADO ── -->
+    <div class="reg-header">
+      <div class="reg-header-icon">
+        <i class="fa fa-user-plus"></i>
+      </div>
+      <h2>Registro de Usuario</h2>
+      <p>Crea una nueva cuenta para acceder al sistema</p>
+    </div>
+
+    <!-- ── CUERPO ── -->
+    <div class="reg-body">
+
+      <!-- Mensaje de éxito -->
+      {% if success %}
+      <div class="reg-alert-success">
+        <i class="fa fa-check-circle"></i>
+        <span>Usuario registrado correctamente</span>
+      </div>
+      {% endif %}
+
+      <!-- Errores generales -->
+      {% if form.non_field_errors %}
+      <div class="reg-alert-error">
+        <strong><i class="fa fa-exclamation-triangle"></i> Error:</strong>
+        {{ form.non_field_errors }}
+      </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+
+        <!-- ── Sección: Datos personales ── -->
+        <div class="reg-section-title">
+          <i class="fa fa-user"></i> Datos Personales
+        </div>
+
+        <!-- NOMBRE -->
+        <div class="reg-field">
+          {{ form.first_name.label_tag }}
+          <div class="reg-input-icon">
+            {{ form.first_name }}
+            <i class="fa fa-id-card-o reg-icon"></i>
+          </div>
+          {% if form.first_name.errors %}
+          <ul class="errorlist">
+            {% for error in form.first_name.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <!-- USERNAME -->
+        <div class="reg-field">
+          {{ form.username.label_tag }}
+          <div class="reg-input-icon">
+            {{ form.username }}
+            <i class="fa fa-user-o reg-icon"></i>
+          </div>
+          {% if form.username.errors %}
+          <ul class="errorlist">
+            {% for error in form.username.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <!-- ── Sección: Acceso ── -->
+        <div class="reg-section-title">
+          <i class="fa fa-envelope"></i> Datos de Acceso
+        </div>
+
+        <!-- EMAIL -->
+        <div class="reg-field">
+          {{ form.email.label_tag }}
+          <div class="reg-input-icon">
+            {{ form.email }}
+            <i class="fa fa-envelope-o reg-icon"></i>
+          </div>
+          {% if form.email.errors %}
+          <ul class="errorlist">
+            {% for error in form.email.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <!-- ── Sección: Seguridad ── -->
+        <div class="reg-section-title">
+          <i class="fa fa-lock"></i> Seguridad
+        </div>
+
+        <!-- PASSWORD 1 -->
+        <div class="reg-field">
+          {{ form.password1.label_tag }}
+          <div class="reg-input-icon">
+            {{ form.password1 }}
+            <i class="fa fa-lock reg-icon"></i>
+          </div>
+          <div class="reg-password-strength">
+            <div class="reg-bar" id="strengthBar"></div>
+          </div>
+          <div class="reg-strength-text" id="strengthText"></div>
+          {% if form.password1.errors %}
+          <ul class="errorlist">
+            {% for error in form.password1.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <!-- PASSWORD 2 -->
+        <div class="reg-field">
+          {{ form.password2.label_tag }}
+          <div class="reg-input-icon">
+            {{ form.password2 }}
+            <i class="fa fa-lock reg-icon"></i>
+          </div>
+          {% if form.password2.errors %}
+          <ul class="errorlist">
+            {% for error in form.password2.errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <!-- ── Botón ── -->
+        <button type="submit" class="btn-reg-submit">
+          <i class="fa fa-check-circle"></i> Crear Cuenta
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== JS ===================== -->
+<script>
+
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const usernameInput = document.getElementById("id_username");
+    const emailInput = document.getElementById("id_email");
+    const password1Input = document.getElementById("id_password1");
+    const strengthBar = document.getElementById("strengthBar");
+    const strengthText = document.getElementById("strengthText");
+
+    /* Username y Email siempre en minúsculas */
+    if (usernameInput) {
+      usernameInput.addEventListener("input", function () {
+        this.value = this.value.toLowerCase();
+      });
+    }
+
+    if (emailInput) {
+      emailInput.addEventListener("input", function () {
+        this.value = this.value.toLowerCase();
+      });
+    }
+
+    /* Indicador de fortaleza de contraseña */
+    if (password1Input && strengthBar && strengthText) {
+      password1Input.addEventListener("input", function () {
+        const val = this.value;
+        let score = 0;
+
+        if (val.length === 0) {
+          strengthBar.className = 'reg-bar';
+          strengthText.textContent = '';
+          strengthText.className = 'reg-strength-text';
+          return;
+        }
+
+        if (val.length >= 6) score++;
+        if (val.length >= 10) score++;
+        if (/[A-Z]/.test(val)) score++;
+        if (/[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+
+        if (score <= 2) {
+          strengthBar.className = 'reg-bar weak';
+          strengthText.textContent = 'Débil';
+          strengthText.className = 'reg-strength-text weak';
+        } else if (score <= 3) {
+          strengthBar.className = 'reg-bar medium';
+          strengthText.textContent = 'Moderada';
+          strengthText.className = 'reg-strength-text medium';
+        } else {
+          strengthBar.className = 'reg-bar strong';
+          strengthText.textContent = 'Fuerte';
+          strengthText.className = 'reg-strength-text strong';
+        }
+      });
+    }
+
+    /* Agregar clase form-control a inputs de Django */
+    const form = document.querySelector('.reg-body form');
+    if (form) {
+      form.querySelectorAll('input:not([type="hidden"]):not([type="submit"])').forEach(el => {
+        if (!el.classList.contains('form-control')) {
+          el.classList.add('form-control');
+        }
+      });
+    }
+
+  });
+</script>
+{% endblock %}

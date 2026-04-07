@@ -1,0 +1,168 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Messenger - Mis Chats{% endblock %}
+
+{% block content %}
+<style>
+  .messenger-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .messenger-header h2 {
+    margin: 0;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 700;
+    color: #2e7d32;
+  }
+
+  .btn-new-chat {
+    background: linear-gradient(135deg, #43a047, #2e7d32);
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-family: 'Raleway', sans-serif;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+  }
+
+  .btn-new-chat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .room-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 12px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+
+  .room-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    border-color: #43a047;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .room-card .room-name {
+    font-family: 'Raleway', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #333;
+    margin-bottom: 4px;
+  }
+
+  .room-card .room-meta {
+    font-size: 0.85rem;
+    color: #888;
+  }
+
+  .room-card .room-last-msg {
+    font-size: 0.9rem;
+    color: #555;
+    margin-top: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .room-card .room-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #66bb6a, #2e7d32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.3rem;
+    font-family: 'Raleway', sans-serif;
+    flex-shrink: 0;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+  }
+
+  .empty-state i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: #ccc;
+  }
+
+  .empty-state h4 {
+    font-family: 'Raleway', sans-serif;
+    color: #666;
+  }
+</style>
+
+<div class="messenger-header">
+  <h2><i class="fa fa-comments"></i> Chat Room</h2>
+  {% if request.user.is_staff or request.user.is_superuser %}
+  <a href="{% url 'chat_room:create_room' %}" class="btn-new-chat">
+    <i class="fa fa-plus"></i> Nueva Sala
+  </a>
+  {% endif %}
+</div>
+
+{% if rooms %}
+{% for room in rooms %}
+<a href="{% url 'chat_room:chat_room' room.id %}" class="room-card">
+  <div class="d-flex align-items-center">
+    <div class="room-avatar mr-3">
+      {{ room.name|first|upper }}
+    </div>
+    <div style="flex:1; min-width:0;">
+      <div class="room-name">{{ room.name }}</div>
+      <div class="room-meta">
+        {{ room.participants.count }} participante{{ room.participants.count|pluralize:"s" }}
+        · Creada {{ room.created_at|timesince }} atrás
+      </div>
+      {% with last=room.last_message %}
+      {% if last %}
+      <div class="room-last-msg">
+        <strong>{{ last.author.username }}:</strong> {{ last.content }}
+      </div>
+      {% else %}
+      <div class="room-last-msg" style="color:#aaa; font-style:italic;">
+        Sin mensajes aún
+      </div>
+      {% endif %}
+      {% endwith %}
+    </div>
+    <i class="fa fa-chevron-right ml-3" style="color:#ccc;"></i>
+  </div>
+</a>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+  <i class="fa fa-comments-o"></i>
+  <h4>No tienes chats aún</h4>
+  {% if request.user.is_staff or request.user.is_superuser %}
+  <p>Crea una nueva sala para empezar a conversar con otros usuarios.</p>
+  <a href="{% url 'chat_room:create_room' %}" class="btn-new-chat mt-3">
+    <i class="fa fa-plus"></i> Crear mi primera sala
+  </a>
+  {% else %}
+  <p>En este momento no estás en ninguna sala de conversación.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

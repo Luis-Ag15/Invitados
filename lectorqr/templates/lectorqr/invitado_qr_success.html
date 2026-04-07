@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}QR Generado — {{ invitado.id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-success text-white text-center">
+                    ✅ Informacíon registrada exitosamente
+                </div>
+
+                <div class="card-body text-center">
+
+                    <p class="mb-1"><strong>ID para la visita:</strong></p>
+                    <h4 class="text-primary mb-4">{{ invitado.id }}</h4>
+
+                    <p class="mb-2"><strong>Código QR:</strong></p>
+                    <img src="data:image/png;base64,{{ qr_base64 }}" alt="QR {{ invitado.id }}" class="img-fluid mb-4"
+                        style="max-width: 280px;">
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{{ download_url }}" class="btn btn-primary">
+                            ⬇️ Descargar QR
+                        </a>
+                        <a href="{% url 'invitado_create' %}" class="btn btn-success">
+                            ➕ Registrar otro
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

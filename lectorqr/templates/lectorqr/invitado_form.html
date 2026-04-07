@@ -1,0 +1,664 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}QR Visitantes{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ── FORMULARIO DE VISITANTES — DISEÑO PREMIUM ── */
+
+    .inv-wrapper {
+        min-height: 75vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+
+    .inv-card {
+        width: 100%;
+        max-width: 640px;
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow:
+            0 4px 6px rgba(0, 0, 0, 0.04),
+            0 10px 30px rgba(0, 0, 0, 0.08);
+        background: #ffffff;
+        transition: box-shadow 0.3s ease;
+    }
+
+    .inv-card:hover {
+        box-shadow:
+            0 8px 16px rgba(0, 0, 0, 0.06),
+            0 20px 50px rgba(0, 0, 0, 0.12);
+    }
+
+    /* ── Encabezado con gradiente ── */
+    .inv-header {
+        background: linear-gradient(135deg, #2e7d32 0%, #43a047 50%, #66bb6a 100%);
+        padding: 2rem 2rem 1.5rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .inv-header::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 30px;
+        background: #ffffff;
+        border-radius: 24px 24px 0 0;
+    }
+
+    .inv-header-icon {
+        width: 56px;
+        height: 56px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .inv-header-icon i {
+        font-size: 1.5rem;
+        color: #fff;
+    }
+
+    .inv-header h2 {
+        color: #ffffff;
+        font-family: 'Raleway', sans-serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        margin: 0;
+        letter-spacing: 0.3px;
+    }
+
+    .inv-header p {
+        color: rgba(255, 255, 255, 0.85);
+        font-family: 'Raleway', sans-serif;
+        font-size: 0.875rem;
+        margin: 0.25rem 0 0;
+    }
+
+    .inv-header-line{
+        width: 60px;
+        height: 2px;
+        background: rgba(255,255,255,0.7);
+        margin: 10px auto 0;
+        border-radius: 2px;
+    }
+
+    /* ── Cuerpo del formulario ── */
+    .inv-body {
+        padding: 1.5rem 2rem 2rem;
+    }
+
+    /* ── Grupos de campos ── */
+    .inv-field {
+        margin-bottom: 1.25rem;
+        position: relative;
+    }
+
+    .inv-field label {
+        display: block;
+        font-family: 'Raleway', sans-serif;
+        font-weight: 600;
+        font-size: 0.8rem;
+        color: #555;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 0.4rem;
+    }
+
+    .inv-field .form-control,
+    .inv-field select,
+    .inv-field textarea {
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
+        font-family: 'Raleway', sans-serif;
+        color: #333;
+        background: #fafafa;
+        transition: all 0.25s ease;
+        width: 100%;
+    }
+
+    .inv-field .form-control:focus,
+    .inv-field select:focus,
+    .inv-field textarea:focus {
+        border-color: #43a047;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(67, 160, 71, 0.12);
+        outline: none;
+    }
+
+    .inv-field .form-control::placeholder {
+        color: #aaa;
+    }
+
+    /* ── Grupo del código con botón copiar ── */
+    .inv-code-group {
+        display: flex;
+        gap: 0.5rem;
+        align-items: stretch;
+    }
+
+    .inv-code-group .form-control {
+        flex: 1;
+        font-family: 'Courier New', monospace;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: 2px;
+        color: #2e7d32;
+        background: #f1f8e9;
+        border-color: #c8e6c9;
+    }
+
+    .inv-code-group .form-control:focus {
+        background: #ffffff;
+        border-color: #43a047;
+    }
+
+    .btn-copy {
+        border: 2px solid #c8e6c9;
+        background: #f1f8e9;
+        color: #2e7d32;
+        border-radius: 12px;
+        padding: 0 1rem;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-copy:hover {
+        background: #2e7d32;
+        color: #ffffff;
+        border-color: #2e7d32;
+        transform: translateY(-1px);
+    }
+
+    .btn-copy:active {
+        transform: translateY(0);
+    }
+
+    .inv-copy-msg {
+        font-size: 0.78rem;
+        color: #2e7d32;
+        margin-top: 0.3rem;
+        font-weight: 600;
+        display: none;
+        animation: fadeInUp 0.3s ease;
+    }
+
+    .inv-copy-msg.show {
+        display: block;
+    }
+
+    /* ── Campo de fecha ── */
+    .inv-field input[type="date"] {
+        cursor: pointer;
+    }
+
+    .inv-hint {
+        font-size: 0.78rem;
+        color: #999;
+        margin-top: 0.3rem;
+        font-style: italic;
+    }
+
+    /* ── Vista previa de foto ── */
+    .inv-photo-upload {
+        position: relative;
+    }
+
+    .inv-photo-upload input[type="file"] {
+        border: 2px dashed #c8e6c9;
+        border-radius: 12px;
+        padding: 1.2rem 1rem;
+        background: #f9fbe7;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .inv-photo-upload input[type="file"]:hover {
+        border-color: #43a047;
+        background: #f1f8e9;
+    }
+
+    .inv-preview-box {
+        margin-top: 0.75rem;
+        border-radius: 14px;
+        overflow: hidden;
+        display: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border: 3px solid #e8f5e9;
+    }
+
+    .inv-preview-box img {
+        width: 100%;
+        max-height: 280px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .inv-preview-box.show {
+        display: block;
+        animation: fadeInUp 0.4s ease;
+    }
+
+    /* ── Alertas ── */
+    .inv-alert-success {
+        background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+        border: none;
+        border-left: 4px solid #2e7d32;
+        border-radius: 12px;
+        color: #1b5e20;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        font-family: 'Raleway', sans-serif;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        animation: fadeInUp 0.4s ease;
+    }
+
+    .inv-alert-success i {
+        font-size: 1.2rem;
+    }
+
+    .inv-alert-error {
+        background: linear-gradient(135deg, #ffebee, #ffcdd2);
+        border: none;
+        border-left: 4px solid #c62828;
+        border-radius: 12px;
+        color: #b71c1c;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        font-family: 'Raleway', sans-serif;
+        font-weight: 500;
+        animation: fadeInUp 0.4s ease;
+    }
+
+    .inv-alert-error ul {
+        margin: 0;
+        padding-left: 1.2rem;
+    }
+
+    /* ── Botones ── */
+    .inv-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .btn-inv-save {
+        flex: 1;
+        background: linear-gradient(135deg, #2e7d32, #43a047);
+        border: none;
+        color: #fff;
+        font-family: 'Raleway', sans-serif;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 0.8rem 1.5rem;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-inv-save:hover {
+        background: linear-gradient(135deg, #1b5e20, #2e7d32);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(46, 125, 50, 0.35);
+    }
+
+    .btn-inv-save:active {
+        transform: translateY(0);
+    }
+
+    .btn-inv-cancel {
+        background: #f5f5f5;
+        border: 2px solid #e0e0e0;
+        color: #666;
+        font-family: 'Raleway', sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 0.8rem 1.5rem;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-inv-cancel:hover {
+        background: #eeeeee;
+        border-color: #bdbdbd;
+        transform: translateY(-1px);
+    }
+
+    /* ── Separador de secciones ── */
+    .inv-section-title {
+        font-family: 'Raleway', sans-serif;
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #43a047;
+        margin: 1.5rem 0 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .inv-section-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(to right, #c8e6c9, transparent);
+    }
+
+    /* ── Animaciones ── */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .inv-field {
+        animation: fadeInUp 0.4s ease;
+        animation-fill-mode: both;
+    }
+
+    .inv-field:nth-child(1) {
+        animation-delay: 0.05s;
+    }
+
+    .inv-field:nth-child(2) {
+        animation-delay: 0.10s;
+    }
+
+    .inv-field:nth-child(3) {
+        animation-delay: 0.15s;
+    }
+
+    .inv-field:nth-child(4) {
+        animation-delay: 0.20s;
+    }
+
+    .inv-field:nth-child(5) {
+        animation-delay: 0.25s;
+    }
+
+    .inv-field:nth-child(6) {
+        animation-delay: 0.30s;
+    }
+
+    .inv-field:nth-child(7) {
+        animation-delay: 0.35s;
+    }
+
+    .inv-field:nth-child(8) {
+        animation-delay: 0.40s;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 576px) {
+        .inv-card {
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .inv-header {
+            padding: 1.5rem 1.25rem 1.25rem;
+        }
+
+        .inv-body {
+            padding: 1rem 1.25rem 1.5rem;
+        }
+
+        .inv-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="inv-wrapper">
+    <div class="inv-card">
+
+        <!-- ── ENCABEZADO ── -->
+        <div class="inv-header">
+            <div class="inv-header-icon">
+                <i class="fa fa-id-card-o"></i>
+            </div>
+            <h2>Genere el QR para el visitante </h2>
+            <p>Complete la información del residente </p>
+            <div class="inv-header-line"></div>
+        </div>
+
+        <!-- ── CUERPO ── -->
+        <div class="inv-body">
+
+            <!-- Mensajes de éxito -->
+            {% if messages %}
+            {% for message in messages %}
+            <div class="inv-alert-success">
+                <i class="fa fa-check-circle"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <!-- Errores -->
+            {% if form.errors %}
+            <div class="inv-alert-error">
+                <strong><i class="fa fa-exclamation-triangle"></i> Corrige los siguientes errores:</strong>
+                {{ form.errors }}
+            </div>
+            {% endif %}
+
+            <form id="formResultados" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- ── Sección: Identificación ── -->
+                <div class="inv-section-title">
+                    <i class="fa fa-tag"></i> Identificación
+                </div>
+
+                <!-- CÓDIGO -->
+                <div class="inv-field">
+                    {{ form.id.label_tag }}
+                    <div class="inv-code-group">
+                        {{ form.id }}
+                        <button class="btn-copy" type="button" onclick="copiarCodigo()" title="Copiar código">
+                            <i class="fa fa-clipboard"></i>
+                        </button>
+                    </div>
+                    <div class="inv-copy-msg" id="copyMsg">
+                        <i class="fa fa-check"></i> Código copiado al portapapeles
+                    </div>
+                </div>
+
+                <!-- NOMBRE -->
+                <div class="inv-field">
+                    {{ form.nombre.label_tag }}
+                    {{ form.nombre }}
+                </div>
+
+                <!-- ── Sección: Contacto ── -->
+                <div class="inv-section-title">
+                    <i class="fa fa-phone"></i> Contacto
+                </div>
+
+                <!-- TELÉFONO -->
+                <div class="inv-field">
+                    {{ form.telefono.label_tag }}
+                    {{ form.telefono }}
+                </div>
+
+                <!-- DIRECCIÓN -->
+                <div class="inv-field">
+                    {{ form.direccion.label_tag }}
+                    {{ form.direccion }}
+                </div>
+
+                <!-- ── Sección: Detalles de visita ── -->
+                <div class="inv-section-title">
+                    <i class="fa fa-calendar"></i> Detalles de Visita
+                </div>
+
+                <!-- FECHA DE INGRESO -->
+                <div class="inv-field">
+                    {{ form.fecha_de_ingreso.label_tag }}
+                    {{ form.fecha_de_ingreso }}
+                    <div class="inv-hint">
+                        <i class="fa fa-info-circle"></i> Selecciona la fecha desde el calendario
+                    </div>
+                </div>
+
+                <!-- AUTORIZACIÓN -->
+                <div class="inv-field">
+                    {{ form.autorizacion.label_tag }}
+                    {{ form.autorizacion }}
+                </div>
+
+                <!-- ── Sección: Fotografía ── -->
+                <div class="inv-section-title">
+                    <i class="fa fa-camera"></i> Fotografía del residente
+                </div>
+
+                <!-- FOTO PERFIL -->
+                <div class="inv-field inv-photo-upload">
+                    {{ form.foto_perfil.label_tag }}
+                    {{ form.foto_perfil }}
+
+                    <div class="inv-preview-box" id="previewBox">
+                        <img id="preview_foto_perfil" src="" alt="Vista previa">
+                    </div>
+                </div>
+
+                <!-- ── Acciones ── -->
+                <div class="inv-actions">
+                    <button type="submit" class="btn-inv-save">
+                        <i class="fa fa-save"></i> Guardar Registro
+                    </button>
+                    <button type="button" class="btn-inv-cancel" id="btnCancelar">
+                        <i class="fa fa-times"></i> Cancelar
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function generarCodigo(longitud = 10) {
+        const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let codigo = "";
+        for (let i = 0; i < longitud; i++) {
+            codigo += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+        }
+        return codigo;
+    }
+
+    function copiarCodigo() {
+        const input = document.getElementById("id_id");
+        const msg = document.getElementById("copyMsg");
+
+        if (!input || !input.value) return;
+
+        navigator.clipboard.writeText(input.value);
+        msg.classList.add("show");
+
+        setTimeout(() => msg.classList.remove("show"), 2500);
+    }
+
+    function mostrarPreview(input) {
+        const preview = document.getElementById("preview_foto_perfil");
+        const box = document.getElementById("previewBox");
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                preview.src = e.target.result;
+                box.classList.add("show");
+            };
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.src = "";
+            box.classList.remove("show");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const inputCodigo = document.getElementById("id_id");
+        const inputPerfil = document.getElementById("id_foto_perfil");
+        const form = document.getElementById("formResultados");
+        const btnCancelar = document.getElementById("btnCancelar");
+
+        // Generar código automático si está vacío
+        if (inputCodigo && !inputCodigo.value) {
+            inputCodigo.value = generarCodigo();
+        }
+
+        if (inputPerfil) {
+            inputPerfil.addEventListener("change", function () {
+                mostrarPreview(this);
+            });
+        }
+
+        btnCancelar.addEventListener("click", function () {
+
+            form.reset();
+
+            document.getElementById("previewBox").classList.remove("show");
+            document.querySelectorAll(".inv-alert-success, .inv-alert-error").forEach(el => el.remove());
+
+            if (inputCodigo) {
+                inputCodigo.value = generarCodigo();
+            }
+
+        });
+
+        // Agregar clase form-control a todos los inputs del formulario de Django
+        form.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="submit"]), select, textarea').forEach(el => {
+            if (!el.classList.contains('form-control')) {
+                el.classList.add('form-control');
+            }
+        });
+
+    });
+
+</script>
+
+{% endblock %}

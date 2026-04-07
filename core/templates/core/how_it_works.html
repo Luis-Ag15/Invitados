@@ -1,0 +1,84 @@
+{% extends 'core/base.html' %}
+
+{% block title %}¿Cómo funciona? | BQRV{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+
+        <div class="card shadow-sm border-0 my-4">
+            <div class="card-body p-4 p-md-5">
+
+                <h1 class="mb-3" style="font-family:'Raleway',sans-serif;font-weight:700;color:#2e7d32;">
+                    <i class="fa fa-question-circle" style="margin-right:8px;"></i>¿Cómo funciona?
+                </h1>
+
+                <hr>
+
+                <p>
+                    Nuestro sistema permite gestionar el acceso de visitantes de forma rápida y segura
+                    mediante códigos QR generados por los residentes.
+                </p>
+
+                <!-- 1 -->
+                <h2 class="mt-4" style="font-family:'Raleway',sans-serif;font-weight:700;color:#333;">
+                    1. El residente registra al visitante
+                </h2>
+                <p>
+                    El residente ingresa a la aplicación y registra la información básica del visitante,
+                    como su nombre, teléfono y fecha de ingreso.
+                    También puede agregar una fotografía del visitante para facilitar su identificación.
+                </p>
+
+                <!-- 2 -->
+                <h2 class="mt-4" style="font-family:'Raleway',sans-serif;font-weight:700;color:#333;">
+                    2. Se genera un código QR
+                </h2>
+                <p>
+                    Una vez registrado el visitante, el sistema genera automáticamente un
+                    <strong>código QR único</strong> asociado a ese visitante.
+                    Este código funciona como autorización de acceso.
+                </p>
+
+                <!-- 3 -->
+                <h2 class="mt-4" style="font-family:'Raleway',sans-serif;font-weight:700;color:#333;">
+                    3. El residente comparte el QR
+                </h2>
+                <p>
+                    El residente comparte el código QR con su visitante, ya sea por mensaje, imagen
+                    o cualquier medio digital.
+                </p>
+
+                <!-- 4 -->
+                <h2 class="mt-4" style="font-family:'Raleway',sans-serif;font-weight:700;color:#333;">
+                    4. El visitante muestra el QR al ingresar
+                </h2>
+                <p>
+                    Cuando el visitante llega al acceso o recepción, muestra el código QR al personal
+                    encargado o al sistema de escaneo.
+                </p>
+
+                <!-- 5 -->
+                <h2 class="mt-4" style="font-family:'Raleway',sans-serif;font-weight:700;color:#333;">
+                    5. El sistema valida el acceso
+                </h2>
+                <p>
+                    El código QR es escaneado y el sistema verifica la información registrada,
+                    permitiendo confirmar que el visitante está autorizado para ingresar.
+                </p>
+
+                <!-- 6 -->
+                <h2 class="mt-4" style="font-family:'Raleway',sans-serif;font-weight:700;color:#333;">
+                    6. Acceso seguro y controlado
+                </h2>
+                <p>
+                    Una vez validado el código QR, el visitante puede ingresar.
+                    El sistema ayuda a mantener un <strong>control organizado y seguro de las visitas</strong>.
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

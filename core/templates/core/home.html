@@ -1,0 +1,96 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+  <!-- HERO -->
+  <div class="text-center mb-5">
+    <h2 class="fw-bold">
+      Control de acceso para visitantes mediante códigos QR
+    </h2>
+    <p class="lead text-muted">
+      Los residentes pueden generar un código QR para autorizar el acceso
+      de familiares, amigos o visitas de forma rápida y segura.
+    </p>
+  </div>
+
+  <!-- SECCIÓN QR -->
+  <div class="row align-items-center mb-5">
+
+    <!-- IMAGEN -->
+    <div class="col-md-6 text-center mb-4 mb-md-0">
+      <img src="{% static 'core/img/qr_info.jpg' %}"
+           alt="Acceso con código QR"
+           class="img-fluid rounded shadow">
+    </div>
+
+    <!-- TEXTO -->
+    <div class="col-md-6">
+      <h3 class="fw-bold text-success mb-3">
+        ¿Cómo funciona?
+      </h3>
+
+      <p class="text-muted">
+        El residente genera un código QR único para su visitante.
+        Al llegar al acceso, el visitante muestra el QR para ser escaneado
+        y el sistema valida su autorización.
+      </p>
+
+      <ul class="list-unstyled">
+        <li>✔ El residente genera el QR desde la aplicación</li>
+        <li>✔ El visitante muestra el QR al ingresar</li>
+        <li>✔ El sistema valida el acceso automáticamente</li>
+      </ul>
+
+      <p class="fw-semibold text-success mt-3">
+        Una forma moderna y segura de gestionar las visitas en tu residencia.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- BLOQUES INFORMATIVOS -->
+  <div class="row g-4">
+
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm text-center">
+        <div class="card-body">
+          <h4 class="card-title text-success">🏠 Autorización del residente</h4>
+          <p class="card-text">
+            Solo los residentes pueden generar códigos QR para permitir
+            el acceso de sus visitantes.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm text-center">
+        <div class="card-body">
+          <h4 class="card-title text-success">📷 Escaneo rápido</h4>
+          <p class="card-text">
+            El personal de acceso escanea el código QR para validar
+            la visita de forma inmediata.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm text-center">
+        <div class="card-body">
+          <h4 class="card-title text-success">🔒 Seguridad</h4>
+          <p class="card-text">
+            Cada código QR es único y permite llevar un control
+            seguro de los visitantes.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
